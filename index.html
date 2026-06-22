@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Advanced Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(145deg, #0b0e1a 0%, #1a1f2f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, 'Inter', 'Segoe UI', sans-serif;
+            padding: 12px;
+        }
+        .calculator-card {
+            max-width: 440px;
+            width: 100%;
+            background: rgba(22, 28, 46, 0.92);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            padding: 24px 20px 32px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .display {
+            background: #0c101c;
+            border-radius: 28px;
+            padding: 18px 22px;
+            margin-bottom: 24px;
+            box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.6);
+            border: 1px solid #2e3548;
+            min-height: 110px;
+        }
+        .display .expression {
+            min-height: 28px;
+            color: #8d96b0;
+            font-size: 0.95rem;
+            font-weight: 400;
+            text-align: right;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+            border-bottom: 1px dashed #2e3548;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+        }
+        .display .result {
+            color: #f0f4ff;
+            font-size: 2.6rem;
+            font-weight: 700;
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            min-height: 58px;
+            word-break: break-all;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+        }
+        .display .result .placeholder {
+            color: #4c5670;
+            font-weight: 300;
+            font-size: 1.4rem;
+        }
+        .memory-indicator {
+            display: flex;
+            justify-content: flex-end;
+            gap: 14px;
+            font-size: 0.65rem;
+            color: #5f6a84;
+            margin-bottom: 4px;
+            font-weight: 400;
+            text-transform: uppercase;
+        }
+        .memory-indicator span {
+            background: #1a2030;
+            padding: 2px 12px;
+            border-radius: 40px;
+            border: 1px solid #2d3448;
+        }
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+        .btn {
+            background: #1f263a;
+            border: none;
+            border-radius: 18px;
+            padding: 16px 0;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #dee6ff;
+            box-shadow: 0 5px 0 #0a0e18, 0 8px 14px rgba(0, 0, 0, 0.5);
+            transition: all 0.06s ease;
+            cursor: pointer;
+            font-family: -apple-system, 'Inter', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #313a54;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            -webkit-touch-callout: none;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #0a0e18;
+        }
+        .btn.fn {
+            background: #2d3550;
+            color: #bcc6e6;
+            font-size: 0.9rem;
+            border-color: #3f4868;
+        }
+        .btn.op {
+            background: #39456b;
+            color: #d2ddff;
+            border-color: #53608b;
+        }
+        .btn.num {
+            background: #1f2840;
+            color: #eef4ff;
+            font-size: 1.4rem;
+            border-color: #36405e;
+        }
+        .btn.eq {
+            background: #6d7fb0;
+            color: #0e1422;
+            font-size: 1.6rem;
+            font-weight: 700;
+            border-color: #8fa0d0;
+            box-shadow: 0 5px 0 #3a4668;
+        }
+        .btn.eq:active {
+            background: #889cd0;
+            box-shadow: 0 1px 0 #3a4668;
+        }
+        .btn.span-two {
+            grid-column: span 2;
+        }
+        .btn.clear {
+            background: #4e3850;
+            border-color: #765a78;
+            color: #ffdbf0;
+        }
+        .btn.clear:active {
+            background: #684a6a;
+        }
+        .btn.inv {
+            background: #2c3d4a;
+            border-color: #3f5a6a;
+            color: #bed9ff;
+        }
+        .btn.inv:active {
+            background: #3e5a6a;
+        }
+        .footer-note {
+            margin-top: 20px;
+            color: #4c5775;
+            text-align: center;
+            font-size: 0.7rem;
+            border-top: 1px solid #252d44;
+            padding-top: 14px;
+            font-weight: 400;
+        }
+        .footer-note span {
+            background: #192032;
+            padding: 2px 12px;
+            border-radius: 30px;
+        }
+        @media (max-width: 480px) {
+            .calculator-card { padding: 16px 12px 24px; }
+            .btn { padding: 14px 0; font-size: 1rem; border-radius: 14px; }
+            .display .result { font-size: 2rem; min-height: 50px; }
+            .btn.fn { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="calculator-card">
+    <div class="display">
+        <div class="memory-indicator">
+            <span id="memIndicator">M</span>
+            <span id="degIndicator">DEG</span>
+        </div>
+        <div class="expression" id="expressionDisplay"></div>
+        <div class="result" id="resultDisplay"><span class="placeholder">0</span></div>
+    </div>
+
+    <div class="button-grid">
+        <button class="btn fn" data-action="log">log</button>
+        <button class="btn fn" data-action="ln">ln</button>
+        <button class="btn fn" data-action="sin">sin</button>
+        <button class="btn fn" data-action="cos">cos</button>
+        <button class="btn fn" data-action="tan">tan</button>
+
+        <button class="btn fn" data-action="asin">sin⁻¹</button>
+        <button class="btn fn" data-action="acos">cos⁻¹</button>
+        <button class="btn fn" data-action="atan">tan⁻¹</button>
+        <button class="btn fn" data-action="sqrt">√</button>
+        <button class="btn fn" data-action="square">x²</button>
+
+        <button class="btn num" data-value="7">7</button>
+        <button class="btn num" data-value="8">8</button>
+        <button class="btn num" data-value="9">9</button>
+        <button class="btn op" data-action="divide">÷</button>
+        <button class="btn clear" data-action="clear">C</button>
+
+        <button class="btn num" data-value="4">4</button>
+        <button class="btn num" data-value="5">5</button>
+        <button class="btn num" data-value="6">6</button>
+        <button class="btn op" data-action="multiply">×</button>
+        <button class="btn clear" data-action="backspace">⌫</button>
+
+        <button class="btn num" data-value="1">1</button>
+        <button class="btn num" data-value="2">2</button>
+        <button class="btn num" data-value="3">3</button>
+        <button class="btn op" data-action="subtract">−</button>
+        <button class="btn inv" data-action="inverse">1/x</button>
+
+        <button class="btn num" data-value="0">0</button>
+        <button class="btn num" data-value=".">.</button>
+        <button class="btn fn" data-action="pi">π</button>
+        <button class="btn op" data-action="add">+</button>
+        <button class="btn eq" data-action="equals">=</button>
+
+        <button class="btn fn" data-action="exp">eˣ</button>
+        <button class="btn fn" data-action="factorial">x!</button>
+        <button class="btn fn" data-action="mod">mod</button>
+        <button class="btn op" data-action="lparen">(</button>
+        <button class="btn op" data-action="rparen">)</button>
+    </div>
+    <div class="footer-note"><span>⚡ offline · advanced log · sin · cos · tan</span></div>
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        const expressionDisplay = document.getElementById('expressionDisplay');
+        const resultDisplay = document.getElementById('resultDisplay');
+
+        let currentExpression = '';
+        let displayExpression = '';
+        let memory = null;
+        let isDegMode = true;
+        let justEvaluated = false;
+
+        function updateDisplay() {
+            expressionDisplay.textContent = displayExpression || '';
+            if (currentExpression === '' || currentExpression === 'Error') {
+                resultDisplay.innerHTML = `<span class="placeholder">0</span>`;
+            } else {
+                try {
+                    const evaluated = evaluateExpression(currentExpression);
+                    if (evaluated !== undefined && !isNaN(evaluated) && isFinite(evaluated)) {
+                        let str = String(evaluated);
+                        if (str.length > 16) str = str.slice(0, 16);
+                        resultDisplay.textContent = str;
+                    } else {
+                        resultDisplay.innerHTML = `<span class="placeholder">⋯</span>`;
+                    }
+                } catch (_) {
+                    resultDisplay.innerHTML = `<span class="placeholder">⋯</span>`;
+                }
+            }
+            document.getElementById('memIndicator').textContent = memory !== null ? 'M ✓' : 'M';
+            document.getElementById('degIndicator').textContent = isDegMode ? 'DEG' : 'RAD';
+        }
+
+        function evaluateExpression(expr) {
+            if (!expr || expr.trim() === '') return undefined;
+            let sanitized = expr
+                .replace(/π/g, `(${Math.PI})`)
+                .replace(/e/g, Math.E)
+                .replace(/×/g, '*')
+                .replace(/÷/g, '/')
+                .replace(/−/g, '-')
+                .replace(/mod/g, '%')
+                .replace(/sin\(/g, 'Math.sin(')
+                .replace(/cos\(/g, 'Math.cos(')
+                .replace(/tan\(/g, 'Math.tan(')
+                .replace(/asin\(/g, 'Math.asin(')
+                .replace(/acos\(/g, 'Math.acos(')
+                .replace(/atan\(/g, 'Math.atan(')
+                .replace(/log\(/g, 'Math.log10(')
+                .replace(/ln\(/g, 'Math.log(')
+                .replace(/sqrt\(/g, 'Math.sqrt(')
+                .replace(/square\(/g, 'Math.pow(')
+                .replace(/exp\(/g, 'Math.exp(')
+                .replace(/factorial\(/g, 'factorial(')
+                .replace(/inverse\(/g, 'inverseFn(')
+                .replace(/pi/g, `(${Math.PI})`);
+
+            const factorialFn = function(n) {
+                if (n < 0) return NaN;
+                if (n === 0 || n === 1) return 1;
+                let result = 1;
+                for (let i = 2; i <= n; i++) result *= i;
+                return result;
+            };
+            const inverseFn = function(x) { return 1 / x; };
+
+            const context = {
+                Math: Math,
+                factorial: factorialFn,
+                inverseFn: inverseFn,
+                sin: Math.sin,
+                cos: Math.cos,
+                tan: Math.tan,
+                asin: Math.asin,
+                acos: Math.acos,
+                atan: Math.atan,
+                log10: Math.log10,
+                log: Math.log,
+                sqrt: Math.sqrt,
+                exp: Math.exp,
+                pow: Math.pow,
+                PI: Math.PI,
+                E: Math.E
+            };
+
+            if (isDegMode) {
+                context.sin = function(x) { return Math.sin(x * Math.PI / 180); };
+                context.cos = function(x) { return Math.cos(x * Math.PI / 180); };
+                context.tan = function(x) { return Math.tan(x * Math.PI / 180); };
+                context.asin = function(x) { return Math.asin(x) * 180 / Math.PI; };
+                context.acos = function(x) { return Math.acos(x) * 180 / Math.PI; };
+                context.atan = function(x) { return Math.atan(x) * 180 / Math.PI; };
+            } else {
+                context.sin = Math.sin;
+                context.cos = Math.cos;
+                context.tan = Math.tan;
+                context.asin = Math.asin;
+                context.acos = Math.acos;
+                context.atan = Math.atan;
+            }
+
+            const safe = sanitized.replace(/[^0-9+\-*/().,Math.sincotae% ]/g, '');
+            const fn = new Function(...Object.keys(context), `"use strict"; return (${safe});`);
+            const result = fn(...Object.values(context));
+            return result;
+        }
+
+        function addToken(token) {
+            if (justEvaluated) {
+                if (token.match(/[0-9.]/)) {
+                    currentExpression = token;
+                    displayExpression = token;
+                } else if (token === 'π') {
+                    currentExpression = 'π';
+                    displayExpression = 'π';
+                } else if (token === 'e') {
+                    currentExpression = 'e';
+                    displayExpression = 'e';
+                } else {
+                    const lastResult = resultDisplay.textContent;
+                    if (!isNaN(parseFloat(lastResult)) && isFinite(lastResult)) {
+                        currentExpression = lastResult + token;
+                        displayExpression = lastResult + token;
+                    } else {
+                        currentExpression = token;
+                        displayExpression = token;
+                    }
+                }
+                justEvaluated = false;
+                updateDisplay();
+                return;
+            }
+            currentExpression += token;
+            displayExpression += token;
+            updateDisplay();
+        }
+
+        function evaluateCurrent() {
+            if (!currentExpression || currentExpression.trim() === '') return;
+            try {
+                const result = evaluateExpression(currentExpression);
+                if (result === undefined || !isFinite(result)) {
+                    currentExpression = 'Error';
+                    displayExpression = 'Error';
+                } else {
+                    let str = String(result);
+                    if (str.length > 18) str = str.slice(0, 18);
+                    currentExpression = str;
+                    displayExpression = str;
+                    justEvaluated = true;
+                }
+            } catch (e) {
+                currentExpression = 'Error';
+                displayExpression = 'Error';
+            }
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentExpression = '';
+            displayExpression = '';
+            justEvaluated = false;
+            updateDisplay();
+        }
+
+        function backspace() {
+            if (justEvaluated) {
+                clearAll();
+                return;
+            }
+            currentExpression = currentExpression.slice(0, -1);
+            displayExpression = displayExpression.slice(0, -1);
+            updateDisplay();
+        }
+
+        function applyFunction(fnName) {
+            if (justEvaluated) {
+                currentExpression = fnName + '(';
+                displayExpression = fnName + '(';
+                justEvaluated = false;
+                updateDisplay();
+                return;
+            }
+            const lastChar = currentExpression.slice(-1);
+            if (lastChar && (lastChar.match(/[0-9)]/))) {
+                currentExpression += '*' + fnName + '(';
+                displayExpression += '*' + fnName + '(';
+            } else {
+                currentExpression += fnName + '(';
+                displayExpression += fnName + '(';
+            }
+            updateDisplay();
+        }
+
+        function handleAction(action, value) {
+            switch (action) {
+                case 'number':
+                    addToken(value);
+                    break;
+                case 'decimal':
+                    if (justEvaluated) {
+                        currentExpression = '0.';
+                        displayExpression = '0.';
+                        justEvaluated = false;
+                    } else {
+                        const lastNum = currentExpression.split(/[\+\-\*\/\(\)]/).pop();
+                        if (lastNum && lastNum.includes('.')) {
+                            return;
+                        }
+                        addToken('.');
+                    }
+                    break;
+                case 'operator':
+                    if (justEvaluated) {
+                        const lastResult = resultDisplay.textContent;
+                        if (!isNaN(parseFloat(lastResult)) && isFinite(lastResult)) {
+                            currentExpression = lastResult + value;
+                            displayExpression = lastResult + value;
+                            justEvaluated = false;
+                            updateDisplay();
+                            return;
+                        }
+                    }
+                    const lastOp = currentExpression.slice(-1);
+                    if (['+', '-', '×', '÷', '*', '/', '%'].includes(lastOp)) {
+                        currentExpression = currentExpression.slice(0, -1) + value;
+                        displayExpression = displayExpression.slice(0, -1) + value;
+                        updateDisplay();
+                        return;
+                    }
+                    addToken(value);
+                    break;
+                case 'equals':
+                    evaluateCurrent();
+                    break;
+                case 'clear':
+                    clearAll();
+                    break;
+                case 'backspace':
+                    backspace();
+                    break;
+                case 'pi':
+                    addToken('π');
+                    break;
+                case 'exp':
+                    applyFunction('exp');
+                    break;
+                case 'factorial':
+                    applyFunction('factorial');
+                    break;
+                case 'mod':
+                    addToken('mod');
+                    break;
+                case 'lparen':
+                    addToken('(');
+                    break;
+                case 'rparen':
+                    addToken(')');
+                    break;
+                case 'inverse':
+                    applyFunction('inverse');
+                    break;
+                case 'square':
+                    applyFunction('square');
+                    break;
+                case 'sqrt':
+                    applyFunction('sqrt');
+                    break;
+                case 'log':
+                    applyFunction('log');
+                    break;
+                case 'ln':
+                    applyFunction('ln');
+                    break;
+                case 'sin':
+                    applyFunction('sin');
+                    break;
+                case 'cos':
+                    applyFunction('cos');
+                    break;
+                case 'tan':
+                    applyFunction('tan');
+                    break;
+                case 'asin':
+                    applyFunction('asin');
+                    break;
+                case 'acos':
+                    applyFunction('acos');
+                    break;
+                case 'atan':
+                    applyFunction('atan');
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const action = this.dataset.action;
+                const value = this.dataset.value;
+
+                if (action === 'equals') {
+                    handleAction('equals');
+                } else if (action === 'clear') {
+                    handleAction('clear');
+                } else if (action === 'backspace') {
+                    handleAction('backspace');
+                } else if (action === 'pi') {
+                    handleAction('pi');
+                } else if (action === 'exp') {
+                    handleAction('exp');
+                } else if (action === 'factorial') {
+                    handleAction('factorial');
+                } else if (action === 'mod') {
+                    handleAction('mod', '%');
+                } else if (action === 'lparen') {
+                    handleAction('lparen', '(');
+                } else if (action === 'rparen') {
+                    handleAction('rparen', ')');
+                } else if (action === 'inverse') {
+                    handleAction('inverse');
+                } else if (action === 'square') {
+                    handleAction('square');
+                } else if (action === 'sqrt') {
+                    handleAction('sqrt');
+                } else if (action === 'log') {
+                    handleAction('log');
+                } else if (action === 'ln') {
+                    handleAction('ln');
+                } else if (action === 'sin') {
+                    handleAction('sin');
+                } else if (action === 'cos') {
+                    handleAction('cos');
+                } else if (action === 'tan') {
+                    handleAction('tan');
+                } else if (action === 'asin') {
+                    handleAction('asin');
+                } else if (action === 'acos') {
+                    handleAction('acos');
+                } else if (action === 'atan') {
+                    handleAction('atan');
+                } else if (action === 'add') {
+                    handleAction('operator', '+');
+                } else if (action === 'subtract') {
+                    handleAction('operator', '−');
+                } else if (action === 'multiply') {
+                    handleAction('operator', '×');
+                } else if (action === 'divide') {
+                    handleAction('operator', '÷');
+                } else if (value) {
+                    if (value === '.') {
+                        handleAction('decimal', '.');
+                    } else {
+                        handleAction('number', value);
+                    }
+                }
+            });
+        });
+
+        document.querySelector('.display').addEventListener('dblclick', function() {
+            isDegMode = !isDegMode;
+            updateDisplay();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'm' || e.key === 'M') {
+                const val = parseFloat(resultDisplay.textContent);
+                if (!isNaN(val) && isFinite(val)) {
+                    memory = val;
+                    updateDisplay();
+                }
+                e.preventDefault();
+            }
+            if (e.key === 'r' || e.key === 'R') {
+                if (memory !== null) {
+                    addToken(String(memory));
+                }
+                e.preventDefault();
+            }
+        });
+
+        updateDisplay();
+    })();
+</script>
+</body>
+</html>
